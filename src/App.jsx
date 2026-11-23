@@ -388,12 +388,10 @@ export default function App() {
                             <section aria-labelledby="artworks-heading" aria-busy={loading}>
                                 <div className="section-heading">
                                     <h2 id="artworks-heading">
-                                        {activeQuery ? `Results for “${activeQuery}”` : "Selected artworks"}
+                                        {activeQuery ? `Results for “${activeQuery}”` : "Featured artworks"}
                                     </h2>
                                     <span className="muted" role="status">
-                                        {loading
-                                            ? (activeQuery ? `Searching for “${activeQuery}”…` : "Loading artworks…")
-                                            : `${visibleArtworks.length} ${visibleArtworks.length === 1 ? "work" : "works"}`}
+                                        {loading && (activeQuery ? `Searching for “${activeQuery}”…` : "Loading artworks…")}
                                     </span>
                                 </div>
                                 {loading ? (
