@@ -5,7 +5,6 @@ import { expect, test, vi } from "vitest";
 import DiscussionThreads from "../components/DiscussionThreads.jsx";
 import AccountPage from "../components/AccountPage.jsx";
 import { artworks } from "../data/artworks.js";
-import { BoardList } from "../components/CommunityBoards.jsx";
 
 const sampleArt = artworks[0];
 

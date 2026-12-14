@@ -1,6 +1,10 @@
 import { Link, NavLink } from "react-router";
+import { useTranslation } from "react-i18next";
 
+// AI-assisted - see AI-USAGE.md #13.
 export default function SiteHeader({ searchInput, onSearchInputChange, onSearchSubmit, onLogoClick}){
+    const { t, i18n } = useTranslation();
+
     function handleSubmit(event){
         event.preventDefault();
         onSearchSubmit();
@@ -17,28 +21,28 @@ export default function SiteHeader({ searchInput, onSearchInputChange, onSearchS
                 <form className = "header-search" role = "search" onSubmit = {handleSubmit}>
                     <input
                         type = "search"
-                        aria-label = "Search artworks"
-                        placeholder = "Search artworks"
+                        aria-label={t("header.searchArtworks")}
+                        placeholder={t("header.searchPlaceholder")}
                         value = {searchInput}
                         onChange = {(event) => onSearchInputChange(event.target.value)}
                         maxLength = {100}
                         autoComplete = "off"
                         enterKeyHint = "search"
                     />
-                    <button className = "primary-button" type = "submit">Search</button>
+                    <button className = "primary-button" type = "submit">{t("header.search")}</button>
                 </form>
-                <nav className = "header-nav" aria-label = "Main">
+                <nav className = "header-nav" aria-label={t("header.navigation")}>
                     {/* AI-assisted - see AI-USAGE.md #5 */}
                     <NavLink
                         className = "nav-button"
                         to="/community"
                     >
-                        Community boards
+                        {t("header.communityBoards")}
                     </NavLink>
                     <NavLink
                         className = "account-button"
                         to="/account"
-                        aria-label = "Your account"
+                        aria-label={t("header.account")}
                     >
                         <svg width = "24" height = "24" viewBox = "0 0 24 24" fill = "none" stroke = "currentColor" strokeWidth = "1.8" aria-hidden = "true">
                             <circle cx = "12" cy = "8" r = "4" />
@@ -46,6 +50,15 @@ export default function SiteHeader({ searchInput, onSearchInputChange, onSearchS
                         </svg>
                     </NavLink>
                 </nav>
+                <select
+                    className="header-language"
+                    aria-label={t("header.language")}
+                    value={i18n.resolvedLanguage}
+                    onChange={(event) => void i18n.changeLanguage(event.target.value)}
+                >
+                    <option value="en" lang="en">English</option>
+                    <option value="fr" lang="fr">Français</option>
+                </select>
             </div>
         </header>
     );
