@@ -184,3 +184,17 @@ why switching between primary-button and save-button makes them resize and shift
   I want to add automated component tests for our controlled forms in DiscussionThreads.jsx and AccountPage.jsx (BoardForm) using Vitest and React Testing Library, testing both empty-input validation and valid submissions. Walk me through how vi.fn() mock functions, render(), screen queries, and MemoryRouter work step by step so I can write and debug the tests myself.
   ```
 - **What it produced & what I changed:** I used it to break down how Vitest mock functions (vi.fn), React Testing Library queries, and MemoryRouter work so I could write the tests. I wrote both form validation tests in forms.test.jsx, checking that submitting empty fields triggers the validation alert and blocks the submit handlers. I also made sure that valid inputs submit properly and reset the inputs. While running the tests I hit a few failures from typos and casing issues, like accidentally writing textcontent in all lowercase with an extra space so it returned undefined, and using a lowercase plain string in .toMatch() that failed because the actual alert message starts with a capital P. Once I fixed textContent and changed the matcher to a case-insensitive regex (/please enter a title and message/i), both tests passed. 
+
+### #13 - English and French interface for M4
+
+- **Date:** 2026-12-14
+- **Member:** Sanhith
+- **Tool / model:** OpenAI Codex
+- **Files:** `package.json`, `package-lock.json`, `src/i18n.js`, `src/locales/en.json`, `src/locales/fr.json`, `src/main.jsx`, `src/App.jsx`, `src/components/SiteHeader.jsx`, `src/components/CollectionControls.jsx`, `src/components/ArtworkCard.jsx`, `src/components/ArtworkGrid.jsx`, `src/components/ArtworkImage.jsx`, `src/styles.css`, `src/test/setup.js`, `src/test/routing.test.jsx`, `src/test/forms.test.jsx`
+- **Prompt (verbatim):**
+
+  ```
+  my group member had the idea for Internationalization (i18n) using react-i18next. Basically, instead of hardcoding English text inside our components, we put UI strings into JSON translation files (like EN / FR) and let users toggle languages live, plus it handles plural rules and locale date/number formatting automatically. lets begin implementation, give me a rundown after so i understand what was added
+  ```
+
+- **What it produced & what I changed:** Codex added the i18next configuration and translation files, a language picker that remembers the choice and updates the document language, localized UI and result counts, and tests for live switching with filters selected and for retrying a failed request in French.

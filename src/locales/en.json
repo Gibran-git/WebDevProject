@@ -1,0 +1,76 @@
+{
+    "header": {
+        "skipToContent": "Skip to content",
+        "searchArtworks": "Search artworks",
+        "searchPlaceholder": "Search artworks",
+        "search": "Search",
+        "navigation": "Main",
+        "communityBoards": "Community boards",
+        "account": "Your account",
+        "language": "Language"
+    },
+    "collection": {
+        "eyebrow": "The collection",
+        "title": "Every artwork has a story.",
+        "intro": "Explore a few favorites from {{museum}}. Open a work to meet its artist and discover its story.",
+        "featured": "Featured Artworks",
+        "searchResults": "Results for “{{query}}”",
+        "loading": "Loading artworks…",
+        "loadingSearch": "Searching for “{{query}}”…",
+        "loadingPage": "Loading page {{page, number}}…",
+        "resultsCount_one": "{{count, number}} artwork shown",
+        "resultsCount_other": "{{count, number}} artworks shown",
+        "offlineTimeout": "The Met request timed out.",
+        "offlineUnavailable": "Couldn't load artworks from {{museum}}.",
+        "offlineShowing": "Showing downloaded Met artworks instead.",
+        "offlineShowingSearch": "Showing downloaded Met artworks matching “{{query}}” instead.",
+        "retry": "Try again",
+        "noMetArtworks": "The Met returned no European paintings with images. Try a different search.",
+        "noMetSearchResults": "The Met returned no European paintings with images matching “{{query}}”. Try a different search.",
+        "noMatches": "No artworks match your search and filters.",
+        "clearFilters": "Clear filters",
+        "clearSearch": "Clear search",
+        "pagination": "Artwork pages",
+        "page": "Page {{page, number}}",
+        "previous": "← Previous",
+        "next": "Next →"
+    },
+    "filters": {
+        "era": "Era",
+        "allEras": "All eras",
+        "category": "Category",
+        "allCategories": "All categories",
+        "sortBy": "Sort by",
+        "currentPageOnly": "Filtering and sorting apply to the works on this page.",
+        "eras": {
+            "Medieval": "Medieval",
+            "Renaissance": "Renaissance",
+            "Baroque": "Baroque",
+            "18th Century": "18th Century",
+            "19th Century": "19th Century",
+            "Modern": "Modern",
+            "Unknown": "Unknown"
+        },
+        "sort": {
+            "relevance": "Relevance",
+            "title-asc": "Title (A–Z)",
+            "title-desc": "Title (Z–A)",
+            "artist-asc": "Artist (A–Z)",
+            "date-asc": "Date (oldest first)",
+            "date-desc": "Date (newest first)"
+        }
+    },
+    "artwork": {
+        "attribution": "{{title}} by {{artist}}",
+        "explore": "Explore artwork",
+        "save": "Save artwork",
+        "saved": "Saved",
+        "saveLabel": "Save {{title}}",
+        "imageUnavailable": "Image unavailable",
+        "emptyGrid": "No artworks found matching your filter criteria."
+    },
+    "footer": {
+        "tagline": "Exhibito · A little closer to art.",
+        "source": "Public-domain artworks · {{museum}}"
+    }
+}
