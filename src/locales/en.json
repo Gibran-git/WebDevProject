@@ -5,9 +5,11 @@
         "searchPlaceholder": "Search artworks",
         "search": "Search",
         "navigation": "Main",
-        "communityBoards": "Community boards",
-        "account": "Your account",
         "language": "Language"
+    },
+    "nav": {
+        "community": "Community boards",
+        "account": "Your account"
     },
     "collection": {
         "eyebrow": "The collection",
@@ -24,7 +26,6 @@
         "offlineUnavailable": "Couldn't load artworks from {{museum}}.",
         "offlineShowing": "Showing downloaded Met artworks instead.",
         "offlineShowingSearch": "Showing downloaded Met artworks matching “{{query}}” instead.",
-        "retry": "Try again",
         "noMetArtworks": "The Met returned no European paintings with images. Try a different search.",
         "noMetSearchResults": "The Met returned no European paintings with images matching “{{query}}”. Try a different search.",
         "noMatches": "No artworks match your search and filters.",
@@ -61,13 +62,174 @@
         }
     },
     "artwork": {
-        "attribution": "{{title}} by {{artist}}",
         "explore": "Explore artwork",
         "save": "Save artwork",
         "saved": "Saved",
         "saveLabel": "Save {{title}}",
         "imageUnavailable": "Image unavailable",
-        "emptyGrid": "No artworks found matching your filter criteria."
+        "emptyGrid": "No artworks found matching your filter criteria.",
+        "fallback": {
+            "untitled": "Untitled",
+            "unknownArtist": "Unknown artist",
+            "undated": "Undated",
+            "unknownMedium": "Unknown medium",
+            "noDimensions": "Dimensions unavailable",
+            "unknownDates": "Dates unknown",
+            "unknownNationality": "Nationality unknown",
+            "noContext": "No additional context is available for this work."
+        }
+    },
+    "savedCount_one": "{{count, number}} saved artwork",
+    "savedCount_other": "{{count, number}} saved artworks",
+    "actions": {
+        "save": "Save",
+        "edit": "Edit",
+        "delete": "Delete",
+        "cancel": "Cancel",
+        "tryAgain": "Try again"
+    },
+    "back": {
+        "collection": "Back to collection",
+        "community": "Back to community boards",
+        "account": "Back to your account",
+        "board": "Back to board"
+    },
+    "notFound": {
+        "page": "Page not found",
+        "board": "Board not found",
+        "artwork": "Artwork unavailable",
+        "explanation": "This page is unavailable. Boards you create are stored on this browser."
+    },
+    "detail": {
+        "loading": "Loading artwork...",
+        "fetching": "Fetching this artwork from the Met.",
+        "fetchError": "Couldn't reach the Met. Please try again.",
+        "offline": "Showing a downloaded Met artwork.",
+        "viewTitleFullscreen": "View {{title}} fullscreen",
+        "viewFullscreen": "View fullscreen",
+        "searchArtist": "Search artworks by {{artist}}",
+        "description": "<work/> by {{artist}}.",
+        "descriptionDated": "<work/> by {{artist}}, <date/>.",
+        "medium": "Medium",
+        "dimensions": "Dimensions",
+        "behindArtwork": "Behind the artwork",
+        "aboutArtist": "About {{artist}}",
+        "culturalContext": "Cultural context",
+        "heldIn": "Held in the Met's <collection/> collection.",
+        "museumRecord": "View museum record"
+    },
+    "viewer": {
+        "label": "{{title}} fullscreen viewer",
+        "close": "Close",
+        "closeLabel": "Close fullscreen viewer",
+        "zoomControls": "Zoom controls",
+        "zoomOut": "Zoom out",
+        "zoomIn": "Zoom in",
+        "zoomLevel": "Zoom level",
+        "zoomValue": "{{value, number(style: percent)}}",
+        "fit": "Fit image",
+        "help": "Scroll or pinch to zoom · Drag to explore · Esc to close"
+    },
+    "discussion": {
+        "heading": "Discussion",
+        "empty": "No threads posted",
+        "you": "You",
+        "startedBy": "Started by {{author}}",
+        "startedByYou": "Started by You",
+        "posted": "{{date, datetime(dateStyle: long)}}",
+        "startHeading": "Start a thread",
+        "start": "Start thread",
+        "title": "Title",
+        "message": "Message",
+        "reply": "Reply",
+        "postReply": "Post reply",
+        "limits": "Title up to {{title, number}} characters, message up to {{text, number}}",
+        "errors": {
+            "emptyThread": "Please enter a title and message to start a thread",
+            "emptyTitleOrMessage": "Please enter a title and message",
+            "emptyEditedReply": "Please enter a reply",
+            "emptyReply": "Please enter a reply before trying to post"
+        }
+    },
+    "options": {
+        "label": {
+            "board": "options for this board",
+            "thread": "options for this thread",
+            "reply": "options for this reply"
+        },
+        "confirm": {
+            "board": "Are you sure you want to delete this board?",
+            "thread": "Are you sure you want to delete this thread?",
+            "reply": "Are you sure you want to delete this reply?"
+        },
+        "irreversible": "This can't be undone"
+    },
+    "boards": {
+        "eyebrow": "Community boards",
+        "heading": "See what everyone is saving",
+        "intro": "Browse the pieces and collections of other members, start a discussion under any artwork",
+        "kinds": {
+            "Collection": "Collection",
+            "Saved pieces": "Saved pieces"
+        },
+        "private": "Private",
+        "by": "by {{owner}}",
+        "byYou": "by You",
+        "artCount_one": "{{count, number}} art piece",
+        "artCount_other": "{{count, number}} art pieces",
+        "view": "View board"
+    },
+    "account": {
+        "eyebrow": "Your account",
+        "heading": "Your personal boards and saved art",
+        "intro": "Everything you have saved while browsing and any boards you made",
+        "boards": "Your boards",
+        "createBoard": "Create a board",
+        "noBoards": "You have not made any boards",
+        "filterAll": "All",
+        "filterPublic": "Public",
+        "filterPrivate": "Private",
+        "noPublicBoards": "No public boards yet.",
+        "noPrivateBoards": "No private boards yet.",
+        "savedArt": "Saved art",
+        "noSavedArt": "You haven't saved any artwork. Saved pieces will appear here"
+    },
+    "boardForm": {
+        "editHeading": "Edit board",
+        "createHeading": "Create a board",
+        "title": "Title",
+        "description": "Description (optional)",
+        "descriptionLength": "{{length, number}}/{{max, number}}",
+        "visibility": "Visibility",
+        "private": "Private",
+        "public": "Public",
+        "makePublic": "Make this board public",
+        "publicHelp": "Also shows on the community boards page",
+        "privateHelp": "Only shows on your account page",
+        "artwork": "Artwork",
+        "addArtwork": "Add artwork to board",
+        "noArtwork": "No artwork added yet",
+        "chooseCover": "Choose one piece to use as the board's cover",
+        "remove": "Remove {{title}}",
+        "cover": "Cover art",
+        "saveChanges": "Save changes",
+        "create": "Create board",
+        "errors": {
+            "noTitle": "Please give your board a title",
+            "noArtwork": "Please add at least one artwork"
+        }
+    },
+    "picker": {
+        "searchPlaceholder": "Search for art you haven't saved",
+        "backToSaved": "Back to saved art",
+        "savedArt": "Your saved art",
+        "searching": "Searching…",
+        "offline": "The Met search isn't available right now. Showing offline collection.",
+        "noResults": "No artworks found",
+        "noSavedArt": "You haven't saved any artwork yet, try searching above",
+        "selected_one": "{{count, number}} selected",
+        "selected_other": "{{count, number}} selected",
+        "done": "Done"
     },
     "footer": {
         "tagline": "Exhibito · A little closer to art.",

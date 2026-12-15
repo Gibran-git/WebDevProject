@@ -1,8 +1,8 @@
 import { Link, NavLink } from "react-router";
 import { useTranslation } from "react-i18next";
 
-// AI-assisted - see AI-USAGE.md #13.
-export default function SiteHeader({ searchInput, onSearchInputChange, onSearchSubmit, onLogoClick}){
+// AI-assisted - see AI-USAGE.md #13 and #14.
+export default function SiteHeader({ searchInput, onSearchInputChange, onSearchSubmit, onLogoClick, savedCount = 0}){
     const { t, i18n } = useTranslation();
 
     function handleSubmit(event){
@@ -37,17 +37,18 @@ export default function SiteHeader({ searchInput, onSearchInputChange, onSearchS
                         className = "nav-button"
                         to="/community"
                     >
-                        {t("header.communityBoards")}
+                        {t("nav.community")}
                     </NavLink>
                     <NavLink
                         className = "account-button"
                         to="/account"
-                        aria-label={t("header.account")}
+                        aria-label={savedCount > 0 ? `${t("nav.account")}, ${t("savedCount", { count: savedCount })}` : t("nav.account")}
                     >
                         <svg width = "24" height = "24" viewBox = "0 0 24 24" fill = "none" stroke = "currentColor" strokeWidth = "1.8" aria-hidden = "true">
                             <circle cx = "12" cy = "8" r = "4" />
                             <path d = "M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" />
                         </svg>
+                        {savedCount > 0 && <span className = "saved-count">{savedCount.toLocaleString(i18n.resolvedLanguage)}</span>}
                     </NavLink>
                 </nav>
                 <select

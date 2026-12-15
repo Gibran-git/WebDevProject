@@ -1,9 +1,15 @@
+// AI-assisted - see AI-USAGE.md #14.
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useMetText } from "../hooks/useMetText.js";
 import ArtworkImage from "./ArtworkImage.jsx";
+import MetText from "./MetText.jsx";
 
 const FIT = { scale: 1, x: 0, y: 0 };
 
 export default function ArtworkViewer({ artwork, onClose }) {
+    const { t } = useTranslation();
+    const metText = useMetText();
     const dialogRef = useRef(null);
     const stageRef = useRef(null);
     const pointers = useRef(new Map());
@@ -89,11 +95,11 @@ export default function ArtworkViewer({ artwork, onClose }) {
     }
 
     return (
-        <dialog ref={dialogRef} className="artwork-viewer" aria-label={`${artwork.title} fullscreen viewer`}
+        <dialog ref={dialogRef} className="artwork-viewer" aria-label={t("viewer.label", { title: metText(artwork.title) })}
             onCancel={(event) => { event.preventDefault(); onClose(); }} onKeyDown={handleKey}>
             <header className="viewer-header">
-                <span>{artwork.title}</span>
-                <button type="button" onClick={onClose} aria-label="Close fullscreen viewer">Close <span aria-hidden="true">×</span></button>
+                <span><MetText value={artwork.title} /></span>
+                <button type="button" onClick={onClose} aria-label={t("viewer.closeLabel")}>{t("viewer.close")} <span aria-hidden="true">×</span></button>
             </header>
             <div ref={stageRef} className={`viewer-stage${dragging ? " is-dragging" : ""}${view.scale > 1 ? " is-zoomed" : ""}`}
                 onPointerDown={(event) => {
@@ -110,13 +116,13 @@ export default function ArtworkViewer({ artwork, onClose }) {
                 </div>
             </div>
             <footer className="viewer-footer">
-                <div className="viewer-tools" role="group" aria-label="Zoom controls">
-                    <button type="button" aria-label="Zoom out" disabled={view.scale <= 1} onClick={() => zoom(0.8)}>−</button>
-                    <output aria-label="Zoom level">{Math.round(view.scale * 100)}%</output>
-                    <button type="button" aria-label="Zoom in" disabled={view.scale >= 5} onClick={() => zoom(1.25)}>+</button>
-                    <button type="button" onClick={() => setView(FIT)}>Fit image</button>
+                <div className="viewer-tools" role="group" aria-label={t("viewer.zoomControls")}>
+                    <button type="button" aria-label={t("viewer.zoomOut")} disabled={view.scale <= 1} onClick={() => zoom(0.8)}>−</button>
+                    <output aria-label={t("viewer.zoomLevel")}>{t("viewer.zoomValue", { value: view.scale })}</output>
+                    <button type="button" aria-label={t("viewer.zoomIn")} disabled={view.scale >= 5} onClick={() => zoom(1.25)}>+</button>
+                    <button type="button" onClick={() => setView(FIT)}>{t("viewer.fit")}</button>
                 </div>
-                <p>Scroll or pinch to zoom · Drag to explore · Esc to close</p>
+                <p>{t("viewer.help")}</p>
             </footer>
         </dialog>
     );

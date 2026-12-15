@@ -1,4 +1,4 @@
-// AI-assisted - see AI-USAGE.md #4 and #13.
+// AI-assisted - see AI-USAGE.md #4, #13, and #14.
 import { useTranslation } from "react-i18next";
 
 /*
@@ -51,7 +51,7 @@ export default function CollectionControls({
                         onChange={(event) => onMovementChange(event.target.value)}
                     >
                         <option value="All">{t("filters.allCategories")}</option>
-                        {movements.map((value) => <option key={value} value={value}>{value}</option>)}
+                        {movements.map((value) => <option key={value} value={value} lang="en">{value}</option>)}
                     </select>
                 </div>
                 <div className="control">

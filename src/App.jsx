@@ -1,4 +1,4 @@
-// AI-assisted - see AI-USAGE.md #1, #2, and #13.
+// AI-assisted - see AI-USAGE.md #1, #2, #13, and #14.
 
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -131,15 +131,13 @@ async function loadCollection(query, limit, signal, { cursor = null, page = 0 } 
 const isMetArtwork = (artwork) => /^met-\d+$/.test(artwork?.id);
 
 export default function App() {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const [artworks, setArtworks] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const usingFallback = !loading && error !== null;
     const location = useLocation();
     const navigate = useNavigate();
-    const isCollection = location.pathname === "/";
-    const collectionTitle = t("collection.title");
     // AI-assisted - see AI-USAGE.md #6
     //Then edited by Gibran to use useLocalStorage hook
     //AI-assisted - see AI-USAGE.md #11
@@ -325,13 +323,13 @@ export default function App() {
     
     useEffect(() => {
         headingRef.current?.focus();
-        const heading = headingRef.current;
-        if (heading) document.title = `${heading.textContent.trim()} | Exhibito`;
     }, [location]);
 
+    // separate from the focus effect so switching language updates the tab title without moving focus
     useEffect(() => {
-        if (isCollection) document.title = `${collectionTitle} | Exhibito`;
-    }, [isCollection, collectionTitle]);
+        const heading = headingRef.current;
+        if (heading) document.title = `${heading.textContent.trim()} | Exhibito`;
+    }, [location, i18n.resolvedLanguage]);
 
     return (
         <OfflineImagesContext.Provider value={usingFallback}>
@@ -341,8 +339,9 @@ export default function App() {
                 onSearchInputChange = {setSearchInput}
                 onSearchSubmit = {handleSearchSubmit}
                 onLogoClick = {handleLogoClick}
+                savedCount = {savedArtworks.length}
             />
-            <main id="main-content" lang={isCollection ? undefined : "en"}>
+            <main id="main-content">
                 <Routes>
                     <Route path="/:artworkId" element={
                         // AI-assisted - see AI-USAGE.md #7
@@ -400,7 +399,7 @@ export default function App() {
                             <section className="collection-intro" aria-labelledby="collection-heading">
                                 <p className="eyebrow">{t("collection.eyebrow")}</p>
                                 <h1 id="collection-heading" ref={headingRef} tabIndex="-1">
-                                    {collectionTitle}
+                                    {t("collection.title")}
                                 </h1>
                                 <p>{t("collection.intro", { museum: MET_MUSEUM_NAME })}</p>
                             </section>
@@ -426,7 +425,7 @@ export default function App() {
                                         {t(activeQuery ? "collection.offlineShowingSearch" : "collection.offlineShowing", { query: activeQuery })}
                                     </span>
                                     <button className="text-button" type="button" onClick={() => runSearch(activeQuery)}>
-                                        {t("collection.retry")}
+                                        {t("actions.tryAgain")}
                                     </button>
                                 </div>
                             )}

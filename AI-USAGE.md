@@ -198,3 +198,24 @@ why switching between primary-button and save-button makes them resize and shift
   ```
 
 - **What it produced & what I changed:** Codex added the i18next configuration and translation files, a language picker that remembers the choice and updates the document language, localized UI and result counts, and tests for live switching with filters selected and for retrying a failed request in French.
+
+
+### #14 - French for the remaining pages, localized dates, and language tags
+
+- **Date:** 2026-12-15
+- **Member:** DJ Leamen
+- **Tool / model:** GitHub Copilot (free - student)
+- **Files:** `src/App.jsx`, all files in `src/components/`, `src/components/MetText.jsx` (new), `src/hooks/useMetText.js` (new), `src/locales/en.json`, `src/locales/fr.json`, `src/styles.css`, `src/test/i18n.test.jsx` (new)
+- **Prompt (verbatim):**
+
+  ```
+  fix these issues please:
+
+  a couple things for the repo i'm seeing: 
+  - artwork details, community boards, account and not found pages are still in english when french is on
+  - unlike our research doc, the app doesn’t format dates with international counts and our page numbers go through number formatting our guide’s sample keys (nav savedCount) aren’t in the app. savedCount should be a top-level key with _one/_other, separate from the nav.* keys
+  - app’s modern bucket covers 1900 onward, but the french époque moderne means 1500-1789 in french. should change to époque contemporaine
+  - in french the artwork grid is marked as french but titles are in english, with a screen reader those titles would read as eng with french pronunciation
+  ```
+
+- **What it produced & what I changed:** It moved the remaining hardcoded text into the translation files, added posting dates to discussions (formatted by i18next through `Intl.DateTimeFormat`), added the guide's `nav.*` and `savedCount` keys along with a saved count in the header, renamed the French label for 1900 onward, and marked the Met's English text with `lang="en"`. It also added tests for all of this.

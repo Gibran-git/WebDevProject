@@ -5,9 +5,11 @@
         "searchPlaceholder": "Titre ou artiste",
         "search": "Rechercher",
         "navigation": "Navigation principale",
-        "communityBoards": "Tableaux de la communauté",
-        "account": "Votre compte",
         "language": "Langue"
+    },
+    "nav": {
+        "community": "Tableaux de la communauté",
+        "account": "Votre compte"
     },
     "collection": {
         "eyebrow": "La collection",
@@ -25,7 +27,6 @@
         "offlineUnavailable": "Impossible de charger les œuvres du Met.",
         "offlineShowing": "Nous affichons les œuvres téléchargées du Met.",
         "offlineShowingSearch": "Nous affichons les œuvres téléchargées du Met qui correspondent à « {{query}} ».",
-        "retry": "Réessayer",
         "noMetArtworks": "Le Met n’a renvoyé aucune peinture européenne avec une image. Essayez une autre recherche.",
         "noMetSearchResults": "Le Met n’a renvoyé aucune peinture européenne avec une image qui correspond à « {{query}} ». Essayez une autre recherche.",
         "noMatches": "Aucune œuvre ne correspond à votre recherche et à vos filtres.",
@@ -49,7 +50,7 @@
             "Baroque": "Baroque",
             "18th Century": "XVIIIᵉ siècle",
             "19th Century": "XIXᵉ siècle",
-            "Modern": "Époque moderne",
+            "Modern": "Époque contemporaine",
             "Unknown": "Époque inconnue"
         },
         "sort": {
@@ -62,13 +63,174 @@
         }
     },
     "artwork": {
-        "attribution": "{{title}} par {{artist}}",
         "explore": "Découvrir l’œuvre",
         "save": "Enregistrer l’œuvre",
         "saved": "Enregistrée",
         "saveLabel": "Enregistrer {{title}}",
         "imageUnavailable": "Image indisponible",
-        "emptyGrid": "Aucune œuvre ne correspond à vos filtres."
+        "emptyGrid": "Aucune œuvre ne correspond à vos filtres.",
+        "fallback": {
+            "untitled": "Sans titre",
+            "unknownArtist": "Artiste inconnu",
+            "undated": "Non datée",
+            "unknownMedium": "Technique inconnue",
+            "noDimensions": "Dimensions non disponibles",
+            "unknownDates": "Dates inconnues",
+            "unknownNationality": "Nationalité inconnue",
+            "noContext": "Aucun contexte supplémentaire n’est disponible pour cette œuvre."
+        }
+    },
+    "savedCount_one": "{{count, number}} œuvre enregistrée",
+    "savedCount_other": "{{count, number}} œuvres enregistrées",
+    "actions": {
+        "save": "Enregistrer",
+        "edit": "Modifier",
+        "delete": "Supprimer",
+        "cancel": "Annuler",
+        "tryAgain": "Réessayer"
+    },
+    "back": {
+        "collection": "Retour à la collection",
+        "community": "Retour aux tableaux de la communauté",
+        "account": "Retour à votre compte",
+        "board": "Retour au tableau"
+    },
+    "notFound": {
+        "page": "Page introuvable",
+        "board": "Tableau introuvable",
+        "artwork": "Œuvre non disponible",
+        "explanation": "Cette page n’est pas disponible. Les tableaux que vous créez sont conservés dans ce navigateur."
+    },
+    "detail": {
+        "loading": "Chargement de l’œuvre…",
+        "fetching": "Nous récupérons cette œuvre auprès du Met.",
+        "fetchError": "Impossible de joindre le Met. Veuillez réessayer.",
+        "offline": "Nous affichons une œuvre téléchargée du Met.",
+        "viewTitleFullscreen": "Afficher {{title}} en plein écran",
+        "viewFullscreen": "Afficher en plein écran",
+        "searchArtist": "Rechercher des œuvres par {{artist}}",
+        "description": "<work/> par {{artist}}.",
+        "descriptionDated": "<work/> par {{artist}}, <date/>.",
+        "medium": "Technique",
+        "dimensions": "Dimensions",
+        "behindArtwork": "Derrière l’œuvre",
+        "aboutArtist": "À propos de l’artiste : {{artist}}",
+        "culturalContext": "Contexte culturel",
+        "heldIn": "Conservée au Met, dans la collection <collection/>.",
+        "museumRecord": "Voir la fiche du musée"
+    },
+    "viewer": {
+        "label": "Visionneuse plein écran : {{title}}",
+        "close": "Fermer",
+        "closeLabel": "Fermer la visionneuse plein écran",
+        "zoomControls": "Commandes de zoom",
+        "zoomOut": "Zoom arrière",
+        "zoomIn": "Zoom avant",
+        "zoomLevel": "Niveau de zoom",
+        "zoomValue": "{{value, number(style: percent)}}",
+        "fit": "Ajuster l’image",
+        "help": "Faites défiler ou pincez pour zoomer · Faites glisser pour explorer · Échap pour fermer"
+    },
+    "discussion": {
+        "heading": "Discussion",
+        "empty": "Aucune discussion pour l’instant",
+        "you": "Vous",
+        "startedBy": "Discussion lancée par {{author}}",
+        "startedByYou": "Discussion lancée par vous",
+        "posted": "{{date, datetime(dateStyle: long)}}",
+        "startHeading": "Lancer une discussion",
+        "start": "Lancer la discussion",
+        "title": "Titre",
+        "message": "Message",
+        "reply": "Réponse",
+        "postReply": "Publier la réponse",
+        "limits": "Titre : {{title, number}} caractères maximum. Message : {{text, number}} maximum.",
+        "errors": {
+            "emptyThread": "Saisissez un titre et un message pour lancer une discussion.",
+            "emptyTitleOrMessage": "Saisissez un titre et un message.",
+            "emptyEditedReply": "Saisissez une réponse.",
+            "emptyReply": "Saisissez une réponse avant de la publier."
+        }
+    },
+    "options": {
+        "label": {
+            "board": "Options pour ce tableau",
+            "thread": "Options pour cette discussion",
+            "reply": "Options pour cette réponse"
+        },
+        "confirm": {
+            "board": "Voulez-vous vraiment supprimer ce tableau ?",
+            "thread": "Voulez-vous vraiment supprimer cette discussion ?",
+            "reply": "Voulez-vous vraiment supprimer cette réponse ?"
+        },
+        "irreversible": "Cette action est irréversible."
+    },
+    "boards": {
+        "eyebrow": "Tableaux de la communauté",
+        "heading": "Découvrez ce que les autres enregistrent",
+        "intro": "Parcourez les œuvres et les collections des autres membres, et lancez une discussion sous n’importe quelle œuvre.",
+        "kinds": {
+            "Collection": "Collection",
+            "Saved pieces": "Œuvres enregistrées"
+        },
+        "private": "Privé",
+        "by": "par {{owner}}",
+        "byYou": "par vous",
+        "artCount_one": "{{count, number}} œuvre",
+        "artCount_other": "{{count, number}} œuvres",
+        "view": "Voir le tableau"
+    },
+    "account": {
+        "eyebrow": "Votre compte",
+        "heading": "Vos tableaux et vos œuvres enregistrées",
+        "intro": "Tout ce que vous avez enregistré au fil de vos visites, ainsi que les tableaux que vous avez créés.",
+        "boards": "Vos tableaux",
+        "createBoard": "Créer un tableau",
+        "noBoards": "Vous n’avez créé aucun tableau.",
+        "filterAll": "Tous",
+        "filterPublic": "Publics",
+        "filterPrivate": "Privés",
+        "noPublicBoards": "Aucun tableau public pour l’instant.",
+        "noPrivateBoards": "Aucun tableau privé pour l’instant.",
+        "savedArt": "Œuvres enregistrées",
+        "noSavedArt": "Vous n’avez enregistré aucune œuvre. Vos œuvres enregistrées apparaîtront ici."
+    },
+    "boardForm": {
+        "editHeading": "Modifier le tableau",
+        "createHeading": "Créer un tableau",
+        "title": "Titre",
+        "description": "Description (facultative)",
+        "descriptionLength": "{{length, number}}/{{max, number}}",
+        "visibility": "Visibilité",
+        "private": "Privé",
+        "public": "Public",
+        "makePublic": "Rendre ce tableau public",
+        "publicHelp": "S’affiche aussi sur la page des tableaux de la communauté",
+        "privateHelp": "S’affiche seulement sur la page de votre compte",
+        "artwork": "Œuvres",
+        "addArtwork": "Ajouter des œuvres au tableau",
+        "noArtwork": "Aucune œuvre ajoutée pour l’instant",
+        "chooseCover": "Choisissez l’œuvre qui servira de couverture au tableau",
+        "remove": "Retirer {{title}}",
+        "cover": "Couverture",
+        "saveChanges": "Enregistrer les modifications",
+        "create": "Créer le tableau",
+        "errors": {
+            "noTitle": "Donnez un titre à votre tableau.",
+            "noArtwork": "Ajoutez au moins une œuvre."
+        }
+    },
+    "picker": {
+        "searchPlaceholder": "Rechercher d’autres œuvres",
+        "backToSaved": "Retour aux œuvres enregistrées",
+        "savedArt": "Vos œuvres enregistrées",
+        "searching": "Recherche…",
+        "offline": "La recherche du Met n’est pas disponible pour le moment. Nous affichons la collection hors ligne.",
+        "noResults": "Aucune œuvre trouvée",
+        "noSavedArt": "Vous n’avez encore enregistré aucune œuvre. Essayez la recherche ci-dessus.",
+        "selected_one": "{{count, number}} œuvre sélectionnée",
+        "selected_other": "{{count, number}} œuvres sélectionnées",
+        "done": "Terminé"
     },
     "footer": {
         "tagline": "Exhibito · Un peu plus près de l’art.",
