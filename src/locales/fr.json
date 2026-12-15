@@ -1,0 +1,77 @@
+{
+    "header": {
+        "skipToContent": "Aller au contenu",
+        "searchArtworks": "Rechercher des œuvres",
+        "searchPlaceholder": "Titre ou artiste",
+        "search": "Rechercher",
+        "navigation": "Navigation principale",
+        "communityBoards": "Tableaux de la communauté",
+        "account": "Votre compte",
+        "language": "Langue"
+    },
+    "collection": {
+        "eyebrow": "La collection",
+        "title": "Chaque œuvre a une histoire.",
+        "intro": "Découvrez une sélection d’œuvres du Met. Ouvrez la fiche d’une œuvre pour découvrir son histoire et la personne qui l’a créée.",
+        "featured": "Œuvres en vedette",
+        "searchResults": "Résultats pour « {{query}} »",
+        "loading": "Chargement des œuvres…",
+        "loadingSearch": "Recherche de « {{query}} »…",
+        "loadingPage": "Chargement de la page {{page, number}}…",
+        "resultsCount_zero": "Aucune œuvre affichée",
+        "resultsCount_one": "{{count, number}} œuvre affichée",
+        "resultsCount_other": "{{count, number}} œuvres affichées",
+        "offlineTimeout": "Le Met n’a pas répondu à temps.",
+        "offlineUnavailable": "Impossible de charger les œuvres du Met.",
+        "offlineShowing": "Nous affichons les œuvres téléchargées du Met.",
+        "offlineShowingSearch": "Nous affichons les œuvres téléchargées du Met qui correspondent à « {{query}} ».",
+        "retry": "Réessayer",
+        "noMetArtworks": "Le Met n’a renvoyé aucune peinture européenne avec une image. Essayez une autre recherche.",
+        "noMetSearchResults": "Le Met n’a renvoyé aucune peinture européenne avec une image qui correspond à « {{query}} ». Essayez une autre recherche.",
+        "noMatches": "Aucune œuvre ne correspond à votre recherche et à vos filtres.",
+        "clearFilters": "Effacer les filtres",
+        "clearSearch": "Effacer la recherche",
+        "pagination": "Pages d’œuvres",
+        "page": "Page {{page, number}}",
+        "previous": "← Précédente",
+        "next": "Suivante →"
+    },
+    "filters": {
+        "era": "Époque",
+        "allEras": "Toutes les époques",
+        "category": "Catégorie",
+        "allCategories": "Toutes les catégories",
+        "sortBy": "Trier par",
+        "currentPageOnly": "Les filtres et le tri s’appliquent aux œuvres de cette page.",
+        "eras": {
+            "Medieval": "Moyen Âge",
+            "Renaissance": "Renaissance",
+            "Baroque": "Baroque",
+            "18th Century": "XVIIIᵉ siècle",
+            "19th Century": "XIXᵉ siècle",
+            "Modern": "Époque moderne",
+            "Unknown": "Époque inconnue"
+        },
+        "sort": {
+            "relevance": "Pertinence",
+            "title-asc": "Titre (A–Z)",
+            "title-desc": "Titre (Z–A)",
+            "artist-asc": "Artiste (A–Z)",
+            "date-asc": "Date (les plus anciennes d’abord)",
+            "date-desc": "Date (les plus récentes d’abord)"
+        }
+    },
+    "artwork": {
+        "attribution": "{{title}} par {{artist}}",
+        "explore": "Découvrir l’œuvre",
+        "save": "Enregistrer l’œuvre",
+        "saved": "Enregistrée",
+        "saveLabel": "Enregistrer {{title}}",
+        "imageUnavailable": "Image indisponible",
+        "emptyGrid": "Aucune œuvre ne correspond à vos filtres."
+    },
+    "footer": {
+        "tagline": "Exhibito · Un peu plus près de l’art.",
+        "source": "Œuvres du domaine public · {{museum}}"
+    }
+}

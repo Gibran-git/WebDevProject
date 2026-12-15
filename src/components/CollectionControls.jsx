@@ -1,4 +1,6 @@
-// AI-assisted - see AI-USAGE.md #4.
+// AI-assisted - see AI-USAGE.md #4 and #13.
+import { useTranslation } from "react-i18next";
+
 /*
   controlled search form + era/category filters + sort.
   search box only hits the API on submit (not every keystroke) 
@@ -9,14 +11,7 @@
 const ERAS = ["Medieval", "Renaissance", "Baroque", "18th Century", "19th Century", "Modern", "Unknown"];
 
 // sort options for the collection controls
-const SORT_OPTIONS = [
-    { value: "relevance", label: "Relevance" },
-    { value: "title-asc", label: "Title (A–Z)" },
-    { value: "title-desc", label: "Title (Z–A)" },
-    { value: "artist-asc", label: "Artist (A–Z)" },
-    { value: "date-asc", label: "Date (oldest first)" },
-    { value: "date-desc", label: "Date (newest first)" },
-];
+const SORT_OPTIONS = ["relevance", "title-asc", "title-desc", "artist-asc", "date-asc", "date-desc"];
 
 // filters only list the eras and categories on the current page of results.
 // the collection is paged (the met rate-limits us), so filtering and sorting
@@ -32,6 +27,7 @@ export default function CollectionControls({
     onSortChange,
     paginated = false,
 }) {
+    const { t } = useTranslation();
     // chronological order, limited to eras on this page; keep the current choice listed so the select never goes blank
     const eraOptions = ERAS.filter((value) => eras.has(value) || value === era);
     return (
@@ -39,37 +35,37 @@ export default function CollectionControls({
             <div className="collection-filters">
                 {/* collection filters section */}
                 <div className="control">
-                    <label htmlFor="era-filter">Era</label>
+                    <label htmlFor="era-filter">{t("filters.era")}</label>
                     {/* era filter dropdown */}
                     <select id="era-filter" value={era} onChange={(event) => onEraChange(event.target.value)}>
-                        <option value="All">All eras</option>
-                        {eraOptions.map((value) => <option key={value} value={value}>{value}</option>)}
+                        <option value="All">{t("filters.allEras")}</option>
+                        {eraOptions.map((value) => <option key={value} value={value}>{t(`filters.eras.${value}`)}</option>)}
                     </select>
                 </div>
                 <div className="control">
-                    <label htmlFor="movement-filter">Category</label>
+                    <label htmlFor="movement-filter">{t("filters.category")}</label>
                     {/* category filter dropdown */}
                     <select
                         id="movement-filter"
                         value={movement}
                         onChange={(event) => onMovementChange(event.target.value)}
                     >
-                        <option value="All">All categories</option>
+                        <option value="All">{t("filters.allCategories")}</option>
                         {movements.map((value) => <option key={value} value={value}>{value}</option>)}
                     </select>
                 </div>
                 <div className="control">
                     {/* sort order dropdown */}
-                    <label htmlFor="sort-order">Sort by</label>
+                    <label htmlFor="sort-order">{t("filters.sortBy")}</label>
                     <select id="sort-order" value={sortKey} onChange={(event) => onSortChange(event.target.value)}>
-                        {SORT_OPTIONS.map((option) => (
-                            <option key={option.value} value={option.value}>{option.label}</option>
+                        {SORT_OPTIONS.map((value) => (
+                            <option key={value} value={value}>{t(`filters.sort.${value}`)}</option>
                         ))}
                     </select>
                 </div>
                 {paginated && (
                     <p className="collection-note muted">
-                        Filtering and sorting apply to the works on this page.
+                        {t("filters.currentPageOnly")}
                     </p>
                 )}
             </div>

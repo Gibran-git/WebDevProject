@@ -1,6 +1,7 @@
-// AI-assisted foundation and integration - see AI-USAGE.md #1 and #2.
+// AI-assisted - see AI-USAGE.md #1, #2, and #13.
 
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import ArtworkGrid from "./components/ArtworkGrid.jsx";
 import { Route, Routes, useLocation, useNavigate } from "react-router";
 import { ArtworkRoute, BoardRoute, NotFound } from "./components/RoutePages.jsx";
@@ -118,10 +119,10 @@ async function loadCollection(query, limit, signal, { cursor = null, page = 0 } 
             query, limit, cursor, timeBudgetMs: FETCH_BUDGET_MS, signal: AbortSignal.any([signal, timeout]),
         });
         return { results: results.map(withEra), error: null, nextCursor }; // successful fetch from Met API
-    } catch (err) {
+    } catch {
         if (signal.aborted) return null; // the request was aborted by the caller
         // fallback to local artworks if the Met API request fails
-        const error = timeout.aborted ? "The request timed out." : err.message || "Failed to load artworks.";
+        const error = timeout.aborted ? "timeout" : "unavailable";
         return localPage(query, limit, page, error);
     }
 }
@@ -130,12 +131,15 @@ async function loadCollection(query, limit, signal, { cursor = null, page = 0 } 
 const isMetArtwork = (artwork) => /^met-\d+$/.test(artwork?.id);
 
 export default function App() {
+    const { t } = useTranslation();
     const [artworks, setArtworks] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const usingFallback = !loading && error !== null;
     const location = useLocation();
     const navigate = useNavigate();
+    const isCollection = location.pathname === "/";
+    const collectionTitle = t("collection.title");
     // AI-assisted - see AI-USAGE.md #6
     //Then edited by Gibran to use useLocalStorage hook
     //AI-assisted - see AI-USAGE.md #11
@@ -325,16 +329,20 @@ export default function App() {
         if (heading) document.title = `${heading.textContent.trim()} | Exhibito`;
     }, [location]);
 
+    useEffect(() => {
+        if (isCollection) document.title = `${collectionTitle} | Exhibito`;
+    }, [isCollection, collectionTitle]);
+
     return (
         <OfflineImagesContext.Provider value={usingFallback}>
-            <a className="skip-link" href="#main-content">Skip to content</a>
+            <a className="skip-link" href="#main-content">{t("header.skipToContent")}</a>
             <SiteHeader
                 searchInput = {searchInput}
                 onSearchInputChange = {setSearchInput}
                 onSearchSubmit = {handleSearchSubmit}
                 onLogoClick = {handleLogoClick}
             />
-            <main id="main-content">
+            <main id="main-content" lang={isCollection ? undefined : "en"}>
                 <Routes>
                     <Route path="/:artworkId" element={
                         // AI-assisted - see AI-USAGE.md #7
@@ -390,14 +398,11 @@ export default function App() {
                     <Route path="/" element={
                         <>
                             <section className="collection-intro" aria-labelledby="collection-heading">
-                                <p className="eyebrow">The collection</p>
+                                <p className="eyebrow">{t("collection.eyebrow")}</p>
                                 <h1 id="collection-heading" ref={headingRef} tabIndex="-1">
-                                    Every artwork has a story.
+                                    {collectionTitle}
                                 </h1>
-                                <p>
-                                    Explore a few favorites from {MET_MUSEUM_NAME}.
-                                    Open a work to meet its artist and discover its story.
-                                </p>
+                                <p>{t("collection.intro", { museum: MET_MUSEUM_NAME })}</p>
                             </section>
                             <CollectionControls
                                 era={selectedEra}
@@ -416,26 +421,26 @@ export default function App() {
                                 // error state: we couldn't reach the met, so explain what's shown and offer a retry
                                 <div className="status-notice status-notice--warning" role="alert">
                                     <span>
-                                        Couldn't load artworks from The Metropolitan Museum of Art
-                                        {error ? ` (${error})` : ""}. Showing downloaded Met artworks
-                                        {activeQuery ? `, searched for “${activeQuery}”` : ""} instead.
+                                        {t(error === "timeout" ? "collection.offlineTimeout" : "collection.offlineUnavailable", { museum: MET_MUSEUM_NAME })}
+                                        {" "}
+                                        {t(activeQuery ? "collection.offlineShowingSearch" : "collection.offlineShowing", { query: activeQuery })}
                                     </span>
                                     <button className="text-button" type="button" onClick={() => runSearch(activeQuery)}>
-                                        Try again
+                                        {t("collection.retry")}
                                     </button>
                                 </div>
                             )}
                             <section aria-labelledby="artworks-heading" aria-busy={loading}>
                                 <div className="section-heading">
                                     <h2 id="artworks-heading" ref={artworksHeadingRef} tabIndex="-1">
-                                        {activeQuery ? `Results for “${activeQuery}”` : "Featured Artworks"}
+                                        {t(activeQuery ? "collection.searchResults" : "collection.featured", { query: activeQuery })}
                                     </h2>
                                     <span className="muted" role="status">
                                         {loading
                                             ? (page > 0
-                                                ? `Loading page ${page + 1}…`
-                                                : activeQuery ? `Searching for “${activeQuery}”…` : "Loading artworks…")
-                                            : `${page > 0 || hasNextPage ? `Page ${page + 1} · ` : ""}`}
+                                                ? t("collection.loadingPage", { page: page + 1 })
+                                                : t(activeQuery ? "collection.loadingSearch" : "collection.loading", { query: activeQuery }))
+                                            : t("collection.resultsCount", { count: visibleArtworks.length })}
                                     </span>
                                 </div>
                                 {loading ? (
@@ -454,18 +459,18 @@ export default function App() {
                                     <div className="empty-state">
                                         <p className="empty-message">
                                             {artworks.length === 0 && !usingFallback
-                                                ? `The Met returned no European paintings with images${activeQuery ? ` matching “${activeQuery}”` : ""}. Try a different search.`
-                                                : "No artworks match your search and filters."}
+                                                ? t(activeQuery ? "collection.noMetSearchResults" : "collection.noMetArtworks", { query: activeQuery })
+                                                : t("collection.noMatches")}
                                         </p>
                                         <div className="empty-actions">
                                             {filtersActive && (
                                                 <button className="save-button" type="button" onClick={handleClearFilters}>
-                                                    Clear filters
+                                                    {t("collection.clearFilters")}
                                                 </button>
                                             )}
                                             {activeQuery && (
                                                 <button className="save-button" type="button" onClick={handleClearSearch}>
-                                                    Clear search
+                                                    {t("collection.clearSearch")}
                                                 </button>
                                             )}
                                         </div>
@@ -479,23 +484,23 @@ export default function App() {
                                 )}
                                 {(page > 0 || hasNextPage) && (
                                     // the met only gives us ~24 works per load before rate-limiting, so page through the rest
-                                    <nav className="pagination" aria-label="Artwork pages">
+                                    <nav className="pagination" aria-label={t("collection.pagination")}>
                                         <button
                                             className="save-button"
                                             type="button"
                                             onClick={() => goToPage(page - 1)}
                                             disabled={loading || page === 0}
                                         >
-                                            ← Previous
+                                            {t("collection.previous")}
                                         </button>
-                                        <span className="muted">Page {page + 1}</span>
+                                        <span className="muted">{t("collection.page", { page: page + 1 })}</span>
                                         <button
                                             className="save-button"
                                             type="button"
                                             onClick={() => goToPage(page + 1)}
                                             disabled={loading || !hasNextPage}
                                         >
-                                            Next →
+                                            {t("collection.next")}
                                         </button>
                                     </nav>
                                 )}
@@ -506,8 +511,8 @@ export default function App() {
                 </Routes>
             </main>
             <footer className="site-footer">
-                <span>Exhibito · A little closer to art.</span>
-                <span>Public-domain artworks · {MET_MUSEUM_NAME}</span>
+                <span>{t("footer.tagline")}</span>
+                <span>{t("footer.source", { museum: MET_MUSEUM_NAME })}</span>
             </footer>
         </OfflineImagesContext.Provider>
     );

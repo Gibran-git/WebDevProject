@@ -1,8 +1,11 @@
 import { afterEach } from "vitest";
 import { cleanup } from "@testing-library/react";
+import i18n from "../i18n.js";
 
-afterEach(() => {
+// AI-assisted - see AI-USAGE.md #13.
+afterEach(async () => {
     cleanup();
+    await i18n.changeLanguage("en");
     localStorage.clear();
 });
 
