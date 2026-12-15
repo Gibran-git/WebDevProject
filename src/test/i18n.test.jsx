@@ -1,5 +1,7 @@
 // AI-assisted - see AI-USAGE.md #14.
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
+import { createInstance } from "i18next";
+import { I18nextProvider } from "react-i18next";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, test, vi } from "vitest";
 import { MemoryRouter } from "react-router";
@@ -182,4 +184,61 @@ test("works from 1900 onward are labelled époque contemporaine", async () => {
     await screen.findByText("1 œuvre affichée");
     expect(screen.getByRole("option", { name: "Époque contemporaine" }).value).toBe("Modern");
     expect(screen.queryByRole("option", { name: "Époque moderne" })).toBeNull();
+});
+
+// AI-assisted - see AI-USAGE.md #15.
+test("the selected language is saved and restored when i18n initializes again", async () => {
+    localStorage.removeItem("exhibito-language");
+    const user = userEvent.setup();
+    const view = open();
+    const picker = screen.getByLabelText("Langue");
+
+    await user.selectOptions(picker, "en");
+    await user.selectOptions(picker, "fr");
+
+    expect(document.documentElement.lang).toBe("fr");
+    expect(localStorage.getItem("exhibito-language")).toBe("fr");
+
+    view.unmount();
+    vi.resetModules();
+    const reloadedI18n = (await import("../i18n.js")).default;
+    expect(reloadedI18n.resolvedLanguage).toBe("fr");
+    expect(document.documentElement.lang).toBe("fr");
+});
+
+test("missing French translations fall back to English instead of showing the key", async () => {
+    const french = { ...fr, detail: { ...fr.detail } };
+    delete french.detail.medium;
+    const testI18n = createInstance();
+    await testI18n.init({
+        resources: { en: { translation: en }, fr: { translation: french } },
+        lng: "fr",
+        fallbackLng: "en",
+        initAsync: false,
+        interpolation: { escapeValue: false },
+    });
+
+    render(
+        <I18nextProvider i18n={testI18n}>
+            <MemoryRouter initialEntries={[`/${artwork.id}`]}><App /></MemoryRouter>
+        </I18nextProvider>,
+    );
+    await screen.findByRole("heading", { level: 1, name: artwork.title });
+
+    expect(screen.getByText("Medium", { exact: true })).toBeTruthy();
+    expect(document.body.textContent).not.toContain("detail.medium");
+});
+
+test("a broken artwork image in French has a French message and English artwork labels", async () => {
+    open(`/${artwork.id}`);
+    await screen.findByRole("heading", { level: 1, name: artwork.title });
+
+    fireEvent.error(screen.getByRole("img", { name: artwork.imageAlt }));
+    fireEvent.error(screen.getByRole("img", { name: artwork.imageAlt }));
+
+    const placeholder = screen.getByRole("img", { name: artwork.imageAlt });
+    expect(within(placeholder).getByText("Image indisponible").lang).toBe("fr");
+    expect(placeholder.lang).toBe("en");
+    expect(within(screen.getByRole("heading", { level: 1, name: artwork.title })).getByText(artwork.title).lang).toBe("en");
+    expect(screen.getByText(/European Paintings · Paintings/).lang).toBe("en");
 });

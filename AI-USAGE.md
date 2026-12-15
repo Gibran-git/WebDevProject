@@ -219,3 +219,23 @@ why switching between primary-button and save-button makes them resize and shift
   ```
 
 - **What it produced & what I changed:** It moved the remaining hardcoded text into the translation files, added posting dates to discussions (formatted by i18next through `Intl.DateTimeFormat`), added the guide's `nav.*` and `savedCount` keys along with a saved count in the header, renamed the French label for 1900 onward, and marked the Met's English text with `lang="en"`. It also added tests for all of this.
+
+### #14 - Extra i18n edge-case tests
+
+- **Date:** 2026-12-15
+- **Member:** Gibran Alam
+- **Tool / model:** GitHub Copilot (free - student)
+- **Files:** `src/test/i18n.test.jsx`
+- **Prompt (verbatim):**
+
+  ```
+ Help me implement the following tests:
+
+Saving the chosen language: Picks French in the language dropdown and checks that the page updates to French, saves that choice in localStorage, and still remembers French if the page reloads or opens fresh.
+
+Missing French word fallback: Pretends a French translation is missing and checks that the app falls back to English instead of showing a blank spot.
+
+Broken image in French: Makes an artwork image fail to load while in French, then checks that the "Image unavailable" text is in French while the English artwork info/label still has lang="en" so screen readers read it properly.
+  ```
+
+- **What it produced & what I changed:** It generated three tests for language persistence, missing translation fallbacks, and broken image placeholders in French. I tweaked the first test because the generated version assumed the test file started in English (looking for the `"Language"` label), whereas our `beforeEach` in `i18n.test.jsx` already initializes the suite in French (`"Langue"`), and ran Vitest to confirm all tests pass.
