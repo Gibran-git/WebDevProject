@@ -1,3 +1,30 @@
+### #1 - Original site design and React artwork detail/bio foundation
+- **Date:** 2026-10-28
+- **Member:** Sanhith
+- **Tool / model:** OpenAI Codex; exact model and plan/free-tier status were not verified in the original record.
+- **Files:** `src/App.jsx`, `src/main.jsx`, `src/components/ArtworkCard.jsx`, `src/components/ArtworkDetail.jsx`, `src/components/ArtistBio.jsx`, `src/data/artworks.js`, `src/styles.css`, `index.html`, `vite.config.js`, `package.json`, `package-lock.json`, `.gitignore`, `README.md`, and the original bundled images and credits in `public/images/`.
+- **Prompt (verbatim, recovered from the earlier AI-usage log):**
+
+  ```text
+  I need help designing the bio slice for the next milestone. Help choose a nice theme we can use and generate the initial vite/react detail and bio foundation for the visual style.
+  ```
+
+- **What it produced & what I changed:** It generated the initial Vite/React detail and bio foundation and the site's shared visual styling: a warm off-white background, forest-green accents, serif headings, white artwork cards, consistent spacing, and responsive collection/detail layouts. It also produced image enlargement, an expandable artist bio, keyboard focus styles, a skip-to-content link, and three local artwork records with demo descriptions, biographies, and context summaries. The foundation entered commit `b9436fe`; the catalog integration below retained its design, while later work replaced the original Chicago artwork data with Met records and removed the unsupported full-bio control.
+
+
+### #2 - Catalog integration while preserving the site design
+- **Date:** 2026-10-28
+- **Member:** Sanhith
+- **Tool / model:** OpenAI Codex; exact model and plan/free-tier status were not verified in the original record.
+- **Files:** `src/App.jsx`, `src/components/ArtworkCard.jsx`, `src/components/ArtworkGrid.jsx`, `src/styles.css`, `package.json`, `package-lock.json`, `eslint.config.js`, `.gitignore`, `README.md`, and the original AI-usage log; duplicate catalog data and stylesheet files were retired during integration.
+- **Prompt (verbatim, recovered from the earlier AI-usage log):**
+
+  ```text
+  Merge PR #23’s catalog into my artwork detail and bio branch. Keep my current site design, integrate filtering and saving, resolve conflicts, and preserve my teammate’s commits.
+  ```
+
+- **What it produced & what I changed:** It integrated the catalog foundation from PR #23 with the existing artwork detail and artist bio components, preserving the teammate's commits and adapting the catalog to the shared `artist.name`, `image`, and `movement` fields. It retained the existing page design and responsive stylesheet, then added matching movement-filter controls, separate open/save buttons, saved-state styling, and a saved-piece count; filters and saved items stayed in memory when returning from a detail view. The integration also resolved the missing detail-component reference and overlapping project configuration, with the resulting changes recorded in merge `0c7c9ea`; this entry documents integration of the teammate's catalog work rather than authorship of that original slice.
+
 
 
 
@@ -116,3 +143,99 @@ My old code just overall looked very barebones and didnt fit the cleaner look of
   ```
 
 - **What it produced & what I changed:** It used cURL and Playwright to download a bunch of images (12.4 MiB total) without triggering Met's limits. It then created src/data/met-paintings.json, which is useful to have, but it made artworks.js load the catalog instead of holding hand-written data, so it also rewrote artworks.js and included a new OfflineImagesContext using React createContext. I fixed met.js, created a new loadCollection in Art.jsx helper to replace the old fetch/timeout/fallback code and updated communityBoards.js starter threads so that the thread data only uses what we have available to us in case Met is unavailable, then did some googling to refresh myself again on the Context object and updated the now outdated offline image handling in src/components using this new OfflineImagesContext. I made sure ArtworkCard passed the whole artwork when saving, ArtworkDetail no longer hardcodes the Chicago museum name, and countPage's artwork piscker was updated for the new search result format and shows a new offline message. Also updated public/images/README.md
+
+
+### #10 - useLocalStorage custom hook refactor
+- **Date:** 2026-11-24
+- **Member:** Gibran
+- **Tool / model:** Gemini (free)
+- **Files:** `src/hooks/useLocalStorage.js`, `src/App.jsx`
+- **Prompt (verbatim):**
+
+  ```
+  Help me refactor the repeated localStorage useState and useEffect logic in App.jsx \ into a reusable useLocalStorage custom hook to meets the Milestone 3 requirement. Explain how the hook works and which lines in App.jsx need to be replaced.
+  ```
+  - **What it produced & what I changed:** It explained how to pull the repeated localStorage read and write logic out of App.jsx into a single reusable custom hook, and pointed me to a tutorial video so I could understand lazy initialization and custom hooks before editing anything. I created src/hooks/useLocalStorage.js with try/catch error handling and an optional onLoad parameter so starterThreads still merge properly on initial load without reappearing if deleted. Then I replaced the three localStorage useState hooks in App.jsx (savedArtworks, threads, and myBoards) with useLocalStorage, removed the three old useEffect blocks that were manually calling localStorage.setItem, and ran Vitest to confirm all 23 tests still pass.
+
+
+### #11 - Board visibility filter on AccountPage
+- **Date:** 2026-11-25
+- **Member:** Gibran
+- **Tool / model:** Gemini (free)
+- **Files:** `src/components/AccountPage.jsx`
+- **Prompt (verbatim):**
+
+  ```
+Help me draft a simple All / Public / Private filter for the user's boards in AccountPage.jsx so it stays easy to follow and doesn't clash with the rest of the app's CSS.  Help me troubleshoot why the buttons aren't filtering yet 
+why do buttons render as plain default HTML buttons
+why switching between primary-button and save-button makes them resize and shift around when clicked.
+  ```
+
+- **What it produced & what I changed:** It gave me a simple useState setup and filter function to sort boards by all, public, or private inside AccountPage. When I tested it locally, the buttons weren't actually filtering at first because I forgot to swap myBoards out for filteredBoards on BoardList. They also rendered as plain default HTML buttons, so I tried applying our existing primary-button and save-button classes, but the buttons kept shifting and resizing whenever I clicked them since those two classes have different padding and widths. It helped me the classes with a small filterStyle helper that keeps the padding and border fixed and only switches the green background and text color on the active tab.
+
+ ### #12 - Automated tests for DiscussionThreads and BoardForm
+- **Date:** 2026-11-24
+- **Member:** Gibran
+- **Tool / model:** Gemini (free)
+- **Files:** `src/test/forms.test.jsx`
+- **Prompt (verbatim):**
+
+  ```
+  I want to add automated component tests for our controlled forms in DiscussionThreads.jsx and AccountPage.jsx (BoardForm) using Vitest and React Testing Library, testing both empty-input validation and valid submissions. Walk me through how vi.fn() mock functions, render(), screen queries, and MemoryRouter work step by step so I can write and debug the tests myself.
+  ```
+- **What it produced & what I changed:** I used it to break down how Vitest mock functions (vi.fn), React Testing Library queries, and MemoryRouter work so I could write the tests. I wrote both form validation tests in forms.test.jsx, checking that submitting empty fields triggers the validation alert and blocks the submit handlers. I also made sure that valid inputs submit properly and reset the inputs. While running the tests I hit a few failures from typos and casing issues, like accidentally writing textcontent in all lowercase with an extra space so it returned undefined, and using a lowercase plain string in .toMatch() that failed because the actual alert message starts with a capital P. Once I fixed textContent and changed the matcher to a case-insensitive regex (/please enter a title and message/i), both tests passed. 
+
+### #13 - English and French interface for M4
+
+- **Date:** 2026-12-14
+- **Member:** Sanhith
+- **Tool / model:** OpenAI Codex
+- **Files:** `package.json`, `package-lock.json`, `src/i18n.js`, `src/locales/en.json`, `src/locales/fr.json`, `src/main.jsx`, `src/App.jsx`, `src/components/SiteHeader.jsx`, `src/components/CollectionControls.jsx`, `src/components/ArtworkCard.jsx`, `src/components/ArtworkGrid.jsx`, `src/components/ArtworkImage.jsx`, `src/styles.css`, `src/test/setup.js`, `src/test/routing.test.jsx`, `src/test/forms.test.jsx`
+- **Prompt (verbatim):**
+
+  ```
+  my group member had the idea for Internationalization (i18n) using react-i18next. Basically, instead of hardcoding English text inside our components, we put UI strings into JSON translation files (like EN / FR) and let users toggle languages live, plus it handles plural rules and locale date/number formatting automatically. lets begin implementation, give me a rundown after so i understand what was added
+  ```
+
+- **What it produced & what I changed:** Codex added the i18next configuration and translation files, a language picker that remembers the choice and updates the document language, localized UI and result counts, and tests for live switching with filters selected and for retrying a failed request in French.
+
+
+### #14 - French for the remaining pages, localized dates, and language tags
+
+- **Date:** 2026-12-15
+- **Member:** DJ Leamen
+- **Tool / model:** GitHub Copilot (free - student)
+- **Files:** `src/App.jsx`, all files in `src/components/`, `src/components/MetText.jsx` (new), `src/hooks/useMetText.js` (new), `src/locales/en.json`, `src/locales/fr.json`, `src/styles.css`, `src/test/i18n.test.jsx` (new)
+- **Prompt (verbatim):**
+
+  ```
+  fix these issues please:
+
+  a couple things for the repo i'm seeing: 
+  - artwork details, community boards, account and not found pages are still in english when french is on
+  - unlike our research doc, the app doesn’t format dates with international counts and our page numbers go through number formatting our guide’s sample keys (nav savedCount) aren’t in the app. savedCount should be a top-level key with _one/_other, separate from the nav.* keys
+  - app’s modern bucket covers 1900 onward, but the french époque moderne means 1500-1789 in french. should change to époque contemporaine
+  - in french the artwork grid is marked as french but titles are in english, with a screen reader those titles would read as eng with french pronunciation
+  ```
+
+- **What it produced & what I changed:** It moved the remaining hardcoded text into the translation files, added posting dates to discussions (formatted by i18next through `Intl.DateTimeFormat`), added the guide's `nav.*` and `savedCount` keys along with a saved count in the header, renamed the French label for 1900 onward, and marked the Met's English text with `lang="en"`. It also added tests for all of this.
+
+### #14 - Extra i18n edge-case tests
+
+- **Date:** 2026-12-15
+- **Member:** Gibran Alam
+- **Tool / model:** GitHub Copilot (free - student)
+- **Files:** `src/test/i18n.test.jsx`
+- **Prompt (verbatim):**
+
+  ```
+ Help me implement the following tests:
+
+Saving the chosen language: Picks French in the language dropdown and checks that the page updates to French, saves that choice in localStorage, and still remembers French if the page reloads or opens fresh.
+
+Missing French word fallback: Pretends a French translation is missing and checks that the app falls back to English instead of showing a blank spot.
+
+Broken image in French: Makes an artwork image fail to load while in French, then checks that the "Image unavailable" text is in French while the English artwork info/label still has lang="en" so screen readers read it properly.
+  ```
+
+- **What it produced & what I changed:** It generated three tests for language persistence, missing translation fallbacks, and broken image placeholders in French. I tweaked the first test because the generated version assumed the test file started in English (looking for the `"Language"` label), whereas our `beforeEach` in `i18n.test.jsx` already initializes the suite in French (`"Langue"`), and ran Vitest to confirm all tests pass.

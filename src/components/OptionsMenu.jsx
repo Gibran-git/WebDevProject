@@ -1,6 +1,9 @@
+// AI-assisted - see AI-USAGE.md #14.
 import {useEffect, useId, useRef, useState} from "react";
+import { useTranslation } from "react-i18next";
 
 function ConfirmDialog ({name, onConfirm, onCancel}){
+    const { t } = useTranslation();
     const dialogRef = useRef(null);
     const headingId = useId();
 
@@ -19,18 +22,20 @@ function ConfirmDialog ({name, onConfirm, onCancel}){
         >
 
             <div className = "confirm-body">
-                <h2 id = {headingId}>Are you sure you want to delete this {name}?</h2>
-                <p>This can't be undone</p>
+                <h2 id = {headingId}>{t(`options.confirm.${name}`)}</h2>
+                <p>{t("options.irreversible")}</p>
                 <div className = "form-actions">
-                    <button className = "text-button" type = "button" onClick = {() => dialogRef.current.close()}>Cancel</button>
-                    <button className = "danger-button" type = "button" onClick = {onConfirm}>Delete</button>
+                    <button className = "text-button" type = "button" onClick = {() => dialogRef.current.close()}>{t("actions.cancel")}</button>
+                    <button className = "danger-button" type = "button" onClick = {onConfirm}>{t("actions.delete")}</button>
                 </div>
             </div>
         </dialog>
     );
 }
 
+// name is "board", "thread" or "reply" and picks the matching translation
 export default function OptionsMenu({ name, onEdit, onDelete }){
+    const { t } = useTranslation();
     const [open, setOpen] = useState(false);
     const [confirming, setConfirming] = useState(false);
     const menuRef = useRef(null);
@@ -72,7 +77,7 @@ export default function OptionsMenu({ name, onEdit, onDelete }){
             <button 
                 className = "options-button"
                 type = "button"
-                aria-label = {`options for this ${name}`}
+                aria-label = {t(`options.label.${name}`)}
                 aria-expanded = {open}
                 onClick = {() => setOpen((isOpen) => !isOpen)}
             >
@@ -80,8 +85,8 @@ export default function OptionsMenu({ name, onEdit, onDelete }){
             </button>
             {open && (
                 <div className = "options-list">
-                    <button type = "button" onClick = {handleEdit}>Edit</button>
-                    <button type = "button" onClick = {handleDelete}>Delete</button>
+                    <button type = "button" onClick = {handleEdit}>{t("actions.edit")}</button>
+                    <button type = "button" onClick = {handleDelete}>{t("actions.delete")}</button>
                 </div>
             )}
             {confirming && <ConfirmDialog name = {name} onConfirm = {handleConfirm} onCancel = {() => setConfirming(false)} />}

@@ -1,10 +1,25 @@
+// AI-assisted - see AI-USAGE.md #14.
 import {useId, useState} from "react";
+import { useTranslation } from "react-i18next";
 import OptionsMenu from "./OptionsMenu.jsx";
 
 const MAX_TITLE = 100;
 const MAX_TEXT = 500;
 
+// the placeholder members write in english; we don't know what language the visitor writes in
+const postLang = (post) => post.author === "You" ? undefined : "en";
+
+// App.jsx uses Date.now() as the id of new posts, so the id is also the posting time.
+// starter posts have short or text ids and no date
+function PostedDate({ id }) {
+    const { t } = useTranslation();
+    if (typeof id !== "number" || id < 1e12) return null;
+    const date = new Date(id);
+    return <> · <time dateTime = {date.toISOString()}>{t("discussion.posted", { date })}</time></>;
+}
+
 function ReplyForm({ threadId, onAddReply }) {
+    const { t } = useTranslation();
     const [reply, setReply] = useState("");
     const [error, setError] = useState("");
     const replyId = useId();
@@ -13,7 +28,7 @@ function ReplyForm({ threadId, onAddReply }) {
         event.preventDefault();
         const text = reply.trim();
         if(text.length < 1){
-            setError("Please enter a reply before trying to post");
+            setError("emptyReply");
             return;
         }
         onAddReply(threadId, text);
@@ -21,7 +36,7 @@ function ReplyForm({ threadId, onAddReply }) {
     }
     return (
         <form className = "thread-form" onSubmit = {handleSubmit}>
-            <label htmlFor = {replyId}> Reply </label>
+            <label htmlFor = {replyId}>{t("discussion.reply")}</label>
             <textarea
                 id = {replyId}
                 rows = "2"
@@ -29,13 +44,14 @@ function ReplyForm({ threadId, onAddReply }) {
                 value = {reply}
                 onChange = {(event) => {setReply(event.target.value); setError(""); }}
             />
-            <p className = "error" role = "alert" > {error} </p>
-            <button className = "primary-button" type = "submit"> Post reply </button>
+            <p className = "error" role = "alert" >{error && t(`discussion.errors.${error}`)}</p>
+            <button className = "primary-button" type = "submit">{t("discussion.postReply")}</button>
         </form>
     );
 }
 
 function EditForm({ initialTitle, initialText, onSave, onCancel }){
+    const { t } = useTranslation();
     const [title, setTitle] = useState(initialTitle ?? "");
     const [text, setText] = useState(initialText);
     const [error, setError] = useState("");
@@ -46,7 +62,7 @@ function EditForm({ initialTitle, initialText, onSave, onCancel }){
         // AI-assisted - see AI-USAGE.md #7
         event.preventDefault();
         if((hasTitle && title.trim().length < 1) || text.trim().length < 1){
-            setError(hasTitle ? "Please enter a title and message" : "Please enter a reply");
+            setError(hasTitle ? "emptyTitleOrMessage" : "emptyEditedReply");
             return;
         }
         onSave(title.trim(), text.trim());
@@ -55,7 +71,7 @@ function EditForm({ initialTitle, initialText, onSave, onCancel }){
         <form className = "thread-form" onSubmit = {handleSubmit}>
             {hasTitle && (
                 <>
-                    <label htmlFor = {`${editId}-title`}>Title</label>
+                    <label htmlFor = {`${editId}-title`}>{t("discussion.title")}</label>
                     <input
                         id = {`${editId}-title`}
                         type = "text"
@@ -65,7 +81,7 @@ function EditForm({ initialTitle, initialText, onSave, onCancel }){
                     />
                 </>
             )}
-            <label htmlFor = {`${editId}-text`}>{hasTitle ? "Message" : "Reply"} </label>
+            <label htmlFor = {`${editId}-text`}>{t(hasTitle ? "discussion.message" : "discussion.reply")}</label>
             <textarea
                 id = {`${editId}-text`}
                 rows = {hasTitle ? "4" : "2"}
@@ -73,16 +89,17 @@ function EditForm({ initialTitle, initialText, onSave, onCancel }){
                 value = {text}
                 onChange = {(event) => {setText(event.target.value); setError("");}}
             />
-            <p className = "error" role = "alert">{error}</p>
+            <p className = "error" role = "alert">{error && t(`discussion.errors.${error}`)}</p>
             <div className = "form-actions">
-                <button className = "primary-button" type = "submit">Save</button>
-                <button className = "text-button" type = "button" onClick = {onCancel}>Cancel</button>
+                <button className = "primary-button" type = "submit">{t("actions.save")}</button>
+                <button className = "text-button" type = "button" onClick = {onCancel}>{t("actions.cancel")}</button>
             </div>
         </form>
     );
 }
 
 function Thread ({thread, onAddReply, onEditThread, onDeleteThread, onEditReply, onDeleteReply}){
+    const { t } = useTranslation();
     const [editing, setEditing] = useState(false);
     const [editingReplyId, setEditingReplyId] = useState(null);
 // AI-assisted - see AI-USAGE.md #7
@@ -98,13 +115,13 @@ function Thread ({thread, onAddReply, onEditThread, onDeleteThread, onEditReply,
             ):(
                 <>
                 <div className = "post-header">
-                    <h3>{thread.title}</h3>
+                    <h3 lang = {postLang(thread)}>{thread.title}</h3>
                     {thread.author === "You" && (
                         <OptionsMenu name = "thread" onEdit = {() => setEditing(true)} onDelete = {() => onDeleteThread(thread.id)} />
                     )}
                 </div>
-                <p className = "muted">Started by {thread.author}</p>
-                <p>{thread.text}</p>
+                <p className = "muted">{thread.author === "You" ? t("discussion.startedByYou") : t("discussion.startedBy", { author: thread.author })}<PostedDate id = {thread.id} /></p>
+                <p lang = {postLang(thread)}>{thread.text}</p>
                 </>
             )}
             {thread.replies.length > 0 && (
@@ -119,7 +136,7 @@ function Thread ({thread, onAddReply, onEditThread, onDeleteThread, onEditReply,
                                 />
                             ):(
                                 <div className = "post-header">
-                                    <span><strong>{reply.author}</strong> : {reply.text}</span>
+                                    <span><strong>{reply.author === "You" ? t("discussion.you") : reply.author}</strong><span className = "muted"><PostedDate id = {reply.id} /></span> : <span lang = {postLang(reply)}>{reply.text}</span></span>
                                     {reply.author === "You" && (
                                         <OptionsMenu name = "reply" onEdit = {() => setEditingReplyId(reply.id)} onDelete = {() => onDeleteReply(thread.id, reply.id)} />
                                     )}
@@ -135,6 +152,7 @@ function Thread ({thread, onAddReply, onEditThread, onDeleteThread, onEditReply,
 }
 
 export default function DiscussionThreads({artworkId, threads, onAddThread, onAddReply, onEditThread, onDeleteThread, onEditReply, onDeleteReply }){
+    const { t } = useTranslation();
     const [title, setTitle] = useState("");
     const [text, setText] = useState("");
     const [error, setError] = useState("");
@@ -143,7 +161,7 @@ export default function DiscussionThreads({artworkId, threads, onAddThread, onAd
     function handleSubmit(event){
         event.preventDefault();
         if(title.trim().length < 1 || text.trim().length < 1){
-            setError("Please enter a title and message to start a thread");
+            setError("emptyThread");
             return;
         }
         onAddThread(artworkId, title.trim(), text.trim());
@@ -154,9 +172,9 @@ export default function DiscussionThreads({artworkId, threads, onAddThread, onAd
     
     return (
         <section className = "discussion" aria-labelledby = {`${formId}-heading`}>
-            <h2 id = {`${formId}-heading`}> Discussion </h2>
+            <h2 id = {`${formId}-heading`}>{t("discussion.heading")}</h2>
             {threads.length === 0 ? (
-                <p className = "empty-message"> No threads posted </p>
+                <p className = "empty-message">{t("discussion.empty")}</p>
             ):(
                 <ul className = "thread-list">
                     {threads.map((thread) => (
@@ -174,8 +192,8 @@ export default function DiscussionThreads({artworkId, threads, onAddThread, onAd
                 </ul>
             )}
             <form className = "thread-form" onSubmit = {handleSubmit}>
-                <h3>Start a thread</h3>
-                <label htmlFor = {`${formId}-title`}>Title</label>
+                <h3>{t("discussion.startHeading")}</h3>
+                <label htmlFor = {`${formId}-title`}>{t("discussion.title")}</label>
                 <input
                     id = {`${formId}-title`}
                     type = "text"
@@ -183,7 +201,7 @@ export default function DiscussionThreads({artworkId, threads, onAddThread, onAd
                     value = {title}
                     onChange = {(event) => {setTitle(event.target.value); setError("");}}
                 />
-                <label htmlFor = {`${formId}-text`}>Message</label>
+                <label htmlFor = {`${formId}-text`}>{t("discussion.message")}</label>
                 {/* AI-assisted - see AI-USAGE.md #5 */}
                 <textarea
                     id = {`${formId}-text`}
@@ -192,9 +210,9 @@ export default function DiscussionThreads({artworkId, threads, onAddThread, onAd
                     value = {text}
                     onChange = {(event) => {setText(event.target.value); setError(""); }}
                 />
-                <p className = "helper">Title up to {MAX_TITLE} characters, message up to {MAX_TEXT}</p>
-                <p className = "error" role = "alert">{error}</p>
-                <button className = "primary-button" type = "submit">Start thread</button>
+                <p className = "helper">{t("discussion.limits", { title: MAX_TITLE, text: MAX_TEXT })}</p>
+                <p className = "error" role = "alert">{error && t(`discussion.errors.${error}`)}</p>
+                <button className = "primary-button" type = "submit">{t("discussion.start")}</button>
                 </form>
         </section>
     );

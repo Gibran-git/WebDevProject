@@ -1,6 +1,7 @@
-// AI-assisted foundation and integration - see AI-USAGE.md #1 and #2.
+// AI-assisted - see AI-USAGE.md #1, #2, #13, and #14.
 
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import ArtworkGrid from "./components/ArtworkGrid.jsx";
 import { Route, Routes, useLocation, useNavigate } from "react-router";
 import { ArtworkRoute, BoardRoute, NotFound } from "./components/RoutePages.jsx";
@@ -11,6 +12,7 @@ import SiteHeader from "./components/SiteHeader.jsx";
 import CommunityBoards from "./components/CommunityBoards.jsx";
 import AccountPage from "./components/AccountPage.jsx";
 import {communityBoards, starterThreads } from "./data/communityBoards.js";
+import {useLocalStorage} from "./hooks/useLocalStorage.js";
 
 // search/filter/sort work on both met data and local fallback data
 
@@ -85,30 +87,43 @@ const FETCH_TIMEOUT_MS = 12000; // allow the loader to inspect a later search pa
 // stop starting new detail batches after this long and show partial results (leaves room for in-flight requests)
 const FETCH_BUDGET_MS = 8500;
 const SKELETON_COUNT = 6;
+const PAGE_SIZE = 24; // artworks per page; more than this in one go trips the met's rate limit
 
-// keep the selected category if the new results still have it, otherwise go back to "All"
-const keepIfPresent = (list) => (previous) => (
-    list.some((artwork) => artwork.movement === previous) ? previous : "All"
+// keep the selected era/category if the new results still have it, otherwise go back to "All"
+const keepIfPresent = (list, key) => (previous) => (
+    list.some((artwork) => artwork[key] === previous) ? previous : "All"
 );
 
-// loadCollection fetches artworks from the Met API 
-// with a timeout and fallback to local artworks
-async function loadCollection(query, limit, signal) {
+// one page of the downloaded artworks. the cursor remembers we're offline (and why)
+// so the next/previous pages keep paging the local copy instead of retrying the met
+function localPage(query, limit, page, error) {
+    const matches = localArtworks.filter((artwork) => matchesQuery(artwork, query));
+    const start = page * limit;
+    return {
+        results: matches.slice(start, start + limit),
+        error,
+        nextCursor: start + limit < matches.length ? { offline: true, error } : null,
+    };
+}
+
+// loadCollection fetches one page of artworks from the Met API
+// with a timeout and fallback to local artworks.
+// cursor comes from the previous page's nextCursor (null for the first page)
+async function loadCollection(query, limit, signal, { cursor = null, page = 0 } = {}) {
+    if (cursor?.offline) return localPage(query, limit, page, cursor.error);
     // create a timeout signal to limit how long we wait for the Met API response
     const timeout = AbortSignal.timeout(FETCH_TIMEOUT_MS);
     try {
-        const results = await fetchArtworks({
-            // pass the query, limit, time budget, and combined signal to fetchArtworks
-            query, limit, timeBudgetMs: FETCH_BUDGET_MS, signal: AbortSignal.any([signal, timeout]),
+        const { artworks: results, nextCursor } = await fetchArtworks({
+            // pass the query, limit, cursor, time budget, and combined signal to fetchArtworks
+            query, limit, cursor, timeBudgetMs: FETCH_BUDGET_MS, signal: AbortSignal.any([signal, timeout]),
         });
-        return { results: results.map(withEra), error: null }; // successful fetch from Met API
-    } catch (err) {
+        return { results: results.map(withEra), error: null, nextCursor }; // successful fetch from Met API
+    } catch {
         if (signal.aborted) return null; // the request was aborted by the caller
-        return {
-            // fallback to local artworks if the Met API request fails
-            results: localArtworks.filter((artwork) => matchesQuery(artwork, query)).slice(0, limit),
-            error: timeout.aborted ? "The request timed out." : err.message || "Failed to load artworks.",
-        };
+        // fallback to local artworks if the Met API request fails
+        const error = timeout.aborted ? "timeout" : "unavailable";
+        return localPage(query, limit, page, error);
     }
 }
 
@@ -116,6 +131,7 @@ async function loadCollection(query, limit, signal) {
 const isMetArtwork = (artwork) => /^met-\d+$/.test(artwork?.id);
 
 export default function App() {
+    const { t, i18n } = useTranslation();
     const [artworks, setArtworks] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
@@ -123,13 +139,15 @@ export default function App() {
     const location = useLocation();
     const navigate = useNavigate();
     // AI-assisted - see AI-USAGE.md #6
-    const [storedArtworks, setSavedArtworks] = useState(() => JSON.parse(localStorage.getItem("savedArtworks")) ?? []);
+    //Then edited by Gibran to use useLocalStorage hook
+    //AI-assisted - see AI-USAGE.md #11
+    const [storedArtworks, setSavedArtworks] = useLocalStorage("savedArtworks", []);    
     const savedArtworks = storedArtworks.filter(isMetArtwork);
-    const [threads, setThreads] = useState(() => {
-        const saved = JSON.parse(localStorage.getItem("threads")) ?? [];
-        return [...saved, ...starterThreads.filter((starter) => !saved.some((thread) => thread.id === starter.id))];
-    });
-    const [storedBoards, setMyboards] = useState(() => JSON.parse(localStorage.getItem("myBoards")) ?? []);
+    const [threads, setThreads] = useLocalStorage("threads", [], (saved) => [
+    ...saved,
+    ...starterThreads.filter((starter) => !saved.some((thread) => thread.id === starter.id)),
+]);
+    const [storedBoards, setMyboards] = useLocalStorage("myBoards", []);
     const myBoards = storedBoards.map((board) => ({ ...board, artworks: (board.artworks ?? []).filter(isMetArtwork) }));
     
     // search / filter / sort state
@@ -139,10 +157,17 @@ export default function App() {
     const [selectedEra, setSelectedEra] = useState("All");
     const [selectedMovement, setSelectedMovement] = useState("All");
     const [sortKey, setSortKey] = useState("relevance");
+
+    // page is 0-based. cursors[n] is where page n starts (from page n-1's nextCursor),
+    // so cursors.length > page + 1 means there's a next page
+    const [page, setPage] = useState(0);
+    const [cursors, setCursors] = useState([null]);
     const headingRef = useRef(null);
+    const artworksHeadingRef = useRef(null);
     const savedIds = savedArtworks.map((artwork) => artwork.id);
     const publicBoards = [... communityBoards, ...myBoards.filter((board) => board.isPublic)]
     const movements = [...new Set(artworks.map((artwork) => artwork.movement))].sort();
+    const eras = new Set(artworks.map((artwork) => artwork.era)); // CollectionControls keeps them in chronological order
     const visibleArtworks = sortArtworks(
         filterArtworks(artworks, {
             era: selectedEra,
@@ -151,26 +176,41 @@ export default function App() {
         sortKey,
     );
     const filtersActive = selectedEra !== "All" || selectedMovement !== "All";
+    const pageCursor = cursors[page];
+    const hasNextPage = cursors.length > page + 1 && cursors[page + 1] !== null;
     useEffect(() => {
-        // effect to load artworks whenever the active query or request ID changes
+        // effect to load a page of artworks whenever the active query, request ID or page changes
         const controller = new AbortController();
-        loadCollection(activeQuery, undefined, controller.signal) // fetch artworks from the Met API
+        loadCollection(activeQuery, PAGE_SIZE, controller.signal, { cursor: pageCursor, page }) // fetch artworks from the Met API
             .then((response) => {
                 if (controller.signal.aborted) return; // request was aborted, do not update state
-                const { results, error } = response; // destructure the response from the Met API
+                const { results, error, nextCursor } = response; // destructure the response from the Met API
                 setArtworks(results);
-                setSelectedMovement(keepIfPresent(results));
+                setSelectedEra(keepIfPresent(results, "era"));
+                setSelectedMovement(keepIfPresent(results, "movement"));
                 setError(error);
+                // remember where the next page starts (null = this is the last page)
+                setCursors((previous) => [...previous.slice(0, page + 1), nextCursor]);
                 setLoading(false);
             });
         return () => controller.abort(); // cleanup function to abort the request if the component unmounts or dependencies change
-    }, [activeQuery, requestId]);
+    }, [activeQuery, requestId, page, pageCursor]);
 
     function runSearch(query) {
         // loading is set here instead of in the effect so the effect never sets state synchronously
         setActiveQuery(query);
         setRequestId((id) => id + 1);
+        setPage(0);
+        setCursors([null]);
         setLoading(true);
+    }
+
+    function goToPage(nextPage) {
+        setPage(nextPage);
+        setLoading(true);
+        // bring the top of the results back into view (and move focus there for keyboard/screen reader users)
+        artworksHeadingRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+        artworksHeadingRef.current?.focus({ preventScroll: true });
     }
 
     // AI-assisted - see AI-USAGE.md #8
@@ -186,6 +226,16 @@ export default function App() {
 
     function handleSearchSubmit() {
         const query = searchInput.trim();
+        navigate("/");
+        runSearch(query);
+    }
+
+    function handleArtistSearch(name) {
+        const query = name.trim();
+        setSearchInput(query);
+        setSelectedEra("All");
+        setSelectedMovement("All");
+        setSortKey("relevance");
         navigate("/");
         runSearch(query);
     }
@@ -270,32 +320,26 @@ export default function App() {
     }
 
     // AI-assisted - see AI-USAGE.md #6
-    useEffect(() => {
-        localStorage.setItem("savedArtworks", JSON.stringify(storedArtworks));
-    }, [storedArtworks]);
-
-    useEffect(() => {
-        localStorage.setItem("threads", JSON.stringify(threads));
-    }, [threads]);
-
-    useEffect(() => {
-        localStorage.setItem("myBoards", JSON.stringify(storedBoards));
-    }, [storedBoards]);
-
+    
     useEffect(() => {
         headingRef.current?.focus();
+    }, [location]);
+
+    // separate from the focus effect so switching language updates the tab title without moving focus
+    useEffect(() => {
         const heading = headingRef.current;
         if (heading) document.title = `${heading.textContent.trim()} | Exhibito`;
-    }, [location]);
+    }, [location, i18n.resolvedLanguage]);
 
     return (
         <OfflineImagesContext.Provider value={usingFallback}>
-            <a className="skip-link" href="#main-content">Skip to content</a>
+            <a className="skip-link" href="#main-content">{t("header.skipToContent")}</a>
             <SiteHeader
                 searchInput = {searchInput}
                 onSearchInputChange = {setSearchInput}
                 onSearchSubmit = {handleSearchSubmit}
                 onLogoClick = {handleLogoClick}
+                savedCount = {savedArtworks.length}
             />
             <main id="main-content">
                 <Routes>
@@ -306,6 +350,7 @@ export default function App() {
                             savedArtworks={savedArtworks}
                             boards={myBoards}
                             collectionOffline={usingFallback}
+                            onSearchArtist={handleArtistSearch}
                             threads={threads}
                             onAddThread={handleAddThread}
                             onAddReply={handleAddReply}
@@ -352,18 +397,16 @@ export default function App() {
                     <Route path="/" element={
                         <>
                             <section className="collection-intro" aria-labelledby="collection-heading">
-                                <p className="eyebrow">The collection</p>
+                                <p className="eyebrow">{t("collection.eyebrow")}</p>
                                 <h1 id="collection-heading" ref={headingRef} tabIndex="-1">
-                                    Every artwork has a story.
+                                    {t("collection.title")}
                                 </h1>
-                                <p>
-                                    Explore a few favorites from {MET_MUSEUM_NAME}.
-                                    Open a work to meet its artist and discover its story.
-                                </p>
+                                <p>{t("collection.intro", { museum: MET_MUSEUM_NAME })}</p>
                             </section>
                             <CollectionControls
                                 era={selectedEra}
                                 onEraChange={setSelectedEra}
+                                eras={eras}
                                 movement={selectedMovement}
                                 onMovementChange={setSelectedMovement}
                                 movements={movements.includes(selectedMovement) || selectedMovement === "All"
@@ -371,27 +414,32 @@ export default function App() {
                                     : [...movements, selectedMovement]}
                                 sortKey={sortKey}
                                 onSortChange={setSortKey}
+                                paginated={page > 0 || hasNextPage}
                             />
                             {!loading && usingFallback && (
                                 // error state: we couldn't reach the met, so explain what's shown and offer a retry
                                 <div className="status-notice status-notice--warning" role="alert">
                                     <span>
-                                        Couldn't load artworks from The Metropolitan Museum of Art
-                                        {error ? ` (${error})` : ""}. Showing downloaded Met artworks
-                                        {activeQuery ? `, searched for “${activeQuery}”` : ""} instead.
+                                        {t(error === "timeout" ? "collection.offlineTimeout" : "collection.offlineUnavailable", { museum: MET_MUSEUM_NAME })}
+                                        {" "}
+                                        {t(activeQuery ? "collection.offlineShowingSearch" : "collection.offlineShowing", { query: activeQuery })}
                                     </span>
                                     <button className="text-button" type="button" onClick={() => runSearch(activeQuery)}>
-                                        Try again
+                                        {t("actions.tryAgain")}
                                     </button>
                                 </div>
                             )}
                             <section aria-labelledby="artworks-heading" aria-busy={loading}>
                                 <div className="section-heading">
-                                    <h2 id="artworks-heading">
-                                        {activeQuery ? `Results for “${activeQuery}”` : "Featured artworks"}
+                                    <h2 id="artworks-heading" ref={artworksHeadingRef} tabIndex="-1">
+                                        {t(activeQuery ? "collection.searchResults" : "collection.featured", { query: activeQuery })}
                                     </h2>
                                     <span className="muted" role="status">
-                                        {loading && (activeQuery ? `Searching for “${activeQuery}”…` : "Loading artworks…")}
+                                        {loading
+                                            ? (page > 0
+                                                ? t("collection.loadingPage", { page: page + 1 })
+                                                : t(activeQuery ? "collection.loadingSearch" : "collection.loading", { query: activeQuery }))
+                                            : t("collection.resultsCount", { count: visibleArtworks.length })}
                                     </span>
                                 </div>
                                 {loading ? (
@@ -410,18 +458,18 @@ export default function App() {
                                     <div className="empty-state">
                                         <p className="empty-message">
                                             {artworks.length === 0 && !usingFallback
-                                                ? `The Met returned no European paintings with images${activeQuery ? ` matching “${activeQuery}”` : ""}. Try a different search.`
-                                                : "No artworks match your search and filters."}
+                                                ? t(activeQuery ? "collection.noMetSearchResults" : "collection.noMetArtworks", { query: activeQuery })
+                                                : t("collection.noMatches")}
                                         </p>
                                         <div className="empty-actions">
                                             {filtersActive && (
                                                 <button className="save-button" type="button" onClick={handleClearFilters}>
-                                                    Clear filters
+                                                    {t("collection.clearFilters")}
                                                 </button>
                                             )}
                                             {activeQuery && (
                                                 <button className="save-button" type="button" onClick={handleClearSearch}>
-                                                    Clear search
+                                                    {t("collection.clearSearch")}
                                                 </button>
                                             )}
                                         </div>
@@ -433,6 +481,28 @@ export default function App() {
                                         onToggleSave={handleToggleSave}
                                     />
                                 )}
+                                {(page > 0 || hasNextPage) && (
+                                    // the met only gives us ~24 works per load before rate-limiting, so page through the rest
+                                    <nav className="pagination" aria-label={t("collection.pagination")}>
+                                        <button
+                                            className="save-button"
+                                            type="button"
+                                            onClick={() => goToPage(page - 1)}
+                                            disabled={loading || page === 0}
+                                        >
+                                            {t("collection.previous")}
+                                        </button>
+                                        <span className="muted">{t("collection.page", { page: page + 1 })}</span>
+                                        <button
+                                            className="save-button"
+                                            type="button"
+                                            onClick={() => goToPage(page + 1)}
+                                            disabled={loading || !hasNextPage}
+                                        >
+                                            {t("collection.next")}
+                                        </button>
+                                    </nav>
+                                )}
                             </section>
                         </>
                     } />
@@ -440,8 +510,8 @@ export default function App() {
                 </Routes>
             </main>
             <footer className="site-footer">
-                <span>Exhibito · A little closer to art.</span>
-                <span>Public-domain artworks · {MET_MUSEUM_NAME}</span>
+                <span>{t("footer.tagline")}</span>
+                <span>{t("footer.source", { museum: MET_MUSEUM_NAME })}</span>
             </footer>
         </OfflineImagesContext.Provider>
     );

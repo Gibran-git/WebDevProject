@@ -1,4 +1,6 @@
+// AI-assisted - see AI-USAGE.md #14.
 import { Link, useLocation } from "react-router";
+import { useTranslation } from "react-i18next";
 import ArtworkGrid from "./ArtworkGrid.jsx";
 import {artworks} from "../data/artworks.js";
 import ArtworkImage from "./ArtworkImage.jsx";
@@ -12,7 +14,11 @@ const getCover = (board) => {
     return boardArtworks.find((artwork) => artwork.id === board.coverId) ?? boardArtworks[0];
 };
 
+// the placeholder members write in english; we don't know what language the visitor writes in
+const boardLang = (board) => board.owner === "You" ? undefined : "en";
+
 export function BoardList({boards, onEditBoard, onDeleteBoard}){
+    const { t } = useTranslation();
     const location = useLocation();
     return (
         <ul className = "artwork-grid">
@@ -21,13 +27,13 @@ export function BoardList({boards, onEditBoard, onDeleteBoard}){
                     <Link className = "artwork-card" to={`/boards/${board.id}`} state={{ from: location.pathname }}>
                         {getCover(board) && <ArtworkImage artwork = {getCover(board)} />}
                         <span className = "card-content">
-                            <span className = "eyebrow"> {board.kind}{board.isPublic === false ? " · Private" : ""} </span>
-                            <span className = "card-title"> {board.title} </span>
+                            <span className = "eyebrow"> {t(`boards.kinds.${board.kind}`, board.kind ?? "")}{board.isPublic === false && ` · ${t("boards.private")}`} </span>
+                            <span className = "card-title" lang = {boardLang(board)}> {board.title} </span>
                             <span className = "card-artist">
-                                by {board.owner} · {getArtworks(board).length} {getArtworks(board).length === 1 ? "art piece" : "art pieces"}
+                                {board.owner === "You" ? t("boards.byYou") : t("boards.by", { owner: board.owner })} · {t("boards.artCount", { count: getArtworks(board).length })}
                             </span>
-                            {board.description && <span className = "card-description">{board.description}</span>}
-                            <span className = "card-link"> View board <span aria-hidden = "true"> → </span></span>
+                            {board.description && <span className = "card-description" lang = {boardLang(board)}>{board.description}</span>}
+                            <span className = "card-link"> {t("boards.view")} <span aria-hidden = "true"> → </span></span>
                         </span>
                     </Link>
                     {board.owner === "You" && (
@@ -40,22 +46,23 @@ export function BoardList({boards, onEditBoard, onDeleteBoard}){
 }
 
 export default function CommunityBoards({ boards, selectedBoard, onSelectBoard, savedIds, onToggleSave, onEditBoard, onDeleteBoard, backLabel, headingRef}){
+    const { t } = useTranslation();
     if(selectedBoard) {
         return (
             <>
                 <button className = "text-button back-button" type = "button" onClick = {() => onSelectBoard(null)}>
-                    <span aria-hidden = "true"> ← </span> Back to {backLabel}
+                    <span aria-hidden = "true"> ← </span> {backLabel}
                 </button>
                 {/* AI-assisted - see AI-USAGE.md #5 */}
                 <section className = "collection-intro" aria-labelledby= "board-heading">
-                    <p className = "eyebrow"> {selectedBoard.kind} {selectedBoard.isPublic === false ? " · Private" : ""} · {selectedBoard.owner} </p>
+                    <p className = "eyebrow"> {t(`boards.kinds.${selectedBoard.kind}`, selectedBoard.kind ?? "")}{selectedBoard.isPublic === false && ` · ${t("boards.private")}`} · {selectedBoard.owner === "You" ? t("discussion.you") : selectedBoard.owner} </p>
                     <div className = "post-header">
-                        <h1 id = "board-heading" ref = {headingRef} tabIndex = "-1"> {selectedBoard.title}</h1>
+                        <h1 id = "board-heading" ref = {headingRef} tabIndex = "-1" lang = {boardLang(selectedBoard)}> {selectedBoard.title}</h1>
                         {selectedBoard.owner === "You" && (
                             <OptionsMenu name = "board" onEdit = {() => onEditBoard(selectedBoard)} onDelete = {() => onDeleteBoard(selectedBoard.id)} />
                         )}
                     </div>
-                    {selectedBoard.description && <p>{selectedBoard.description} </p> }
+                    {selectedBoard.description && <p lang = {boardLang(selectedBoard)}>{selectedBoard.description} </p> }
                 </section>
                 <ArtworkGrid
                     artworks = {getArtworks(selectedBoard)}
@@ -68,12 +75,12 @@ export default function CommunityBoards({ boards, selectedBoard, onSelectBoard, 
     return (
         <>
             <section className = "collection-intro" aria-labelledby = "community-heading">
-                <p className = "eyebrow"> Community boards</p>
+                <p className = "eyebrow"> {t("boards.eyebrow")}</p>
                 <h1 id = "community-heading" ref = {headingRef} tabIndex = "-1">
-                    See what everyone is saving
+                    {t("boards.heading")}
                 </h1>
                 <p>
-                    Browse the pieces and collections of other members, start a discussion under any artwork
+                    {t("boards.intro")}
                 </p>
             </section>
             <BoardList
